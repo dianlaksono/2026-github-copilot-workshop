@@ -1,5 +1,7 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
 import dbPlugin from './plugins/db.js';
 import requisitionRoutes from './routes/requisition-routes.js';
 import purchaseOrderRoutes from './routes/purchase-order-routes.js';
@@ -9,6 +11,27 @@ export function buildApp() {
 
   app.register(cors, {
     origin: true,
+  });
+
+  app.register(swagger, {
+    openapi: {
+      info: {
+        title: 'Procurement MVP API',
+        description: 'REST API for Purchase Requisition and Purchase Order management',
+        version: '1.0.0',
+      },
+      tags: [
+        { name: 'purchase-requisitions', description: 'Purchase Requisition endpoints' },
+        { name: 'purchase-orders', description: 'Purchase Order endpoints' },
+      ],
+    },
+  });
+
+  app.register(swaggerUi, {
+    routePrefix: '/api-docs',
+    uiConfig: {
+      docExpansion: 'list',
+    },
   });
 
   app.register(dbPlugin);

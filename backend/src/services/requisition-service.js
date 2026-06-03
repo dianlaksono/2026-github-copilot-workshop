@@ -69,6 +69,36 @@ export async function getRequisitionById(db, id) {
   };
 }
 
+export async function listAllOpenPrLines(db) {
+  const { rows } = await db.query(
+    `SELECT pl.id, pl.line_no, pl.item_code, pl.item_name,
+            pl.qty_requested, pl.qty_allocated, pl.qty_received,
+            pl.uom, pl.est_unit_price, pl.site_code, pl.required_date,
+            pr.id AS pr_id, pr.pr_number
+     FROM pr_lines pl
+     JOIN purchase_requisitions pr ON pr.id = pl.pr_id
+     WHERE pr.status = 'APPROVED'
+       AND (pl.qty_requested - pl.qty_allocated) > 0
+     ORDER BY pr.pr_number ASC, pl.line_no ASC`
+  );
+
+  return rows.map((row) => ({
+    prLineId: row.id,
+    prId: row.pr_id,
+    prNumber: row.pr_number,
+    lineNo: row.line_no,
+    itemCode: row.item_code,
+    itemName: row.item_name,
+    qtyRequested: Number(row.qty_requested),
+    qtyAllocated: Number(row.qty_allocated),
+    qtyOpen: Number(row.qty_requested) - Number(row.qty_allocated),
+    uom: row.uom,
+    estUnitPrice: Number(row.est_unit_price),
+    siteCode: row.site_code,
+    requiredDate: row.required_date,
+  }));
+}
+
 export async function getRequisitionOpenLines(db, id) {
   const requisition = await db.query(
     `SELECT id, status, pr_number FROM purchase_requisitions WHERE id = $1`,

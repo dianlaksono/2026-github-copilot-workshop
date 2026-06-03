@@ -145,11 +145,12 @@ Workshop status: prebuilt in baseline.
 Workshop status: participant implementation backlog (primary focus).
 
 ### Goods Receipt
-- `POST /api/goods-receipts`
-- `POST /api/goods-receipts/:id/post`
-- `GET /api/goods-receipts/:id`
+- `GET /api/goods-receipts` — list all GRs
+- `GET /api/goods-receipts/:id` — fetch GR with header + lines
+- `POST /api/goods-receipts` — create GR draft from open PO lines
+- `POST /api/goods-receipts/:id/post` — post GR (DRAFT → POSTED)
 
-Workshop status: out of implementation scope (further exploration).
+Workshop status: further exploration — full specification in `docs/runbook-gr.md`.
 
 ---
 
